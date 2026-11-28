@@ -3,9 +3,19 @@
 *.exe
 *.o
 *.obj
+*.OBJ
 *.err
 *.lst
+*.COM
+*.com
+*.map
+W87DATA.H
+tools/lefix
+tools/bin2c
 
-# never commit Microsoft's driver, patched or not
+# Never commit Microsoft's files, patched or not. (W87FIX.386 is ours,
+# but it's built from vxd/W87FIX.ASM, so it isn't committed either.)
 *.386
 *.38_
+*.DLL
+*.dll

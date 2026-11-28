@@ -17,17 +17,26 @@ jobs:
         with:
           version: "2.0"
 
-      - name: Build NDISFIX.EXE
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y nasm
+
+      - name: Build WFWFIX.EXE
         run: make INCLUDE="$WATCOM/h"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NDISFIX
-          path: NDISFIX.EXE
+          name: WFWFIX
+          path: |
+            WFWFIX.EXE
+            vxd/W87FIX.386
+            test/FPUTEST.COM
 
-      # On a version tag (for example v1.2), attach the EXE to a release
+      # On a version tag (for example v2.0), attach the files to a release
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: NDISFIX.EXE
+          files: |
+            WFWFIX.EXE
+            vxd/W87FIX.386
+            test/FPUTEST.COM

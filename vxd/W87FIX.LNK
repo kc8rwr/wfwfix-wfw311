@@ -1,0 +1,7 @@
+system win_vxd
+option nodefaultlibs
+option quiet
+name W87FIX.386
+file W87FIX.OBJ
+segment _LTEXT PRELOAD NONDISCARDABLE
+export W87FIX_DDB.1
