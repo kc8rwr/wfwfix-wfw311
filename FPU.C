@@ -456,7 +456,7 @@ typedef struct {
 	int  odd;           /* pointer wasn't what we expected at all */
 	int  vbox;
 	int  v86;           /* DOS runs in V86 mode (EMM386 or similar) */
-	unsigned long expect, got, lost_ms;
+	unsigned long expect, got, lost_ms, checks;
 } need_t;
 
 static need_t need;
@@ -510,6 +510,7 @@ static void run_tests(void)
 			break;
 		}
 		first = 0;
+		need.checks++;
 		provoke_exit();
 	} while (bios_ticks() - t0 < 55);
 	fpu_probe();                /* fninit: leave the FPU clean */
@@ -548,9 +549,10 @@ static void explain_need(void)
 		printf("   Needed: the FPU's instruction segment was missing straight away,\n"
 		       "   even in real mode.\n");
 	else if (need.lost)
-		printf("   Needed: the FPU lost its instruction segment after about %lu ms\n"
-		       "   (%s dropping it when switching the VM out).\n", need.lost_ms,
-		       need.vbox ? "VirtualBox" : "probably a hypervisor");
+		printf("   Needed: the FPU kept its instruction segment at first, then lost it\n"
+		       "   %s, when %s switched the VM out.\n",
+		       need.lost_ms < 55 ? "within the first timer tick" : "during the test",
+		       need.vbox ? "VirtualBox" : "the hypervisor");
 	if (n == -1) {
 		if (need.odd)
 			printf("   Can't tell: the FPU gave an unexpected instruction pointer.\n");
@@ -583,11 +585,18 @@ int fpu_test(void)
 	printf("CPU mode for DOS:     %s\n", need.v86 ?
 	       "V86 (EMM386 or similar)" : "real mode");
 	printf("FPU pointer test:     expected %05lXh, ", need.expect);
-	if (need.lost && need.lost_now)
-		printf("got %05lXh (segment lost at the first check)\n", need.got);
-	else if (need.lost)
-		printf("got %05lXh (segment lost after ~%lu ms)\n", need.got,
-		       need.lost_ms);
+	if (need.lost && need.lost_now) {
+		printf("got %05lXh\n", need.got);
+		printf("                      segment lost at the first check\n");
+	} else if (need.lost) {
+		printf("got %05lXh\n", need.got);
+		printf("                      segment lost after %lu good check%s, ",
+		       need.checks, need.checks == 1 ? "" : "s");
+		if (need.lost_ms < 55)
+			printf("under 55 ms\n");
+		else
+			printf("~%lu ms\n", need.lost_ms);
+	}
 	else if (need.odd)
 		printf("got %05lXh (unexpected)\n", need.got);
 	else
